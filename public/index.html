@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Лобби — киберспортивные турниры</title>
+  <meta name="description" content="Расписание киберспортивных турниров, регистрация участников и турнирные таблицы">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@500;700;800&display=swap">
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f5b13d'/%3E%3Cpath d='M9 9h4v10h8v4H9z' fill='%231a1205'/%3E%3C/svg%3E">
+</head>
+<body>
+  <a class="skip" href="#main">Перейти к содержимому</a>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar" aria-label="Разделы сайта">
+      <a class="brand" href="#/">
+        <svg class="brand-mark" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#f5b13d"/><path d="M10 9h4.5v11.5H24V25H10z" fill="#1a1205"/><circle cx="23.5" cy="11.5" r="2.5" fill="#1a1205"/></svg>
+        Лобби
+      </a>
+      <nav class="side-nav" id="nav" aria-label="Основная навигация"></nav>
+      <div class="side-foot" id="side-foot"></div>
+    </aside>
+    <div class="content">
+      <header class="topbar">
+        <button class="icon-btn menu-toggle" type="button" id="menu-toggle" aria-controls="sidebar" aria-expanded="false" aria-label="Открыть меню">☰</button>
+        <nav class="crumbs" id="crumbs" aria-label="Вы здесь"></nav>
+        <div class="account" id="account"></div>
+      </header>
+      <main id="main" tabindex="-1"></main>
+      <footer class="footer">
+        <div class="footer-inner">
+          <p>Лобби — турниры по киберспорту: расписание, заявки участников и итоговые таблицы.</p>
+          <nav aria-label="Ссылки в подвале">
+            <a href="#/tournaments">Турниры</a>
+            <a href="#/games">Игры</a>
+            <a href="#/world">Мировая сцена</a>
+            <a href="#/my">Мои заявки</a>
+          </nav>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <dialog class="modal" id="auth-dialog" aria-labelledby="auth-title">
+    <div class="modal-head">
+      <h2 id="auth-title">Аккаунт игрока</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Закрыть">×</button>
+    </div>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tab-login" aria-controls="login-form">Вход</button>
+      <button type="button" role="tab" id="tab-register" aria-controls="register-form">Регистрация</button>
+    </div>
+    <form class="form" id="login-form" role="tabpanel" aria-labelledby="tab-login" novalidate>
+      <div class="field"><label for="login-email">Email</label>
+        <input id="login-email" name="email" type="email" autocomplete="email" required></div>
+      <div class="field"><label for="login-password">Пароль</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" required></div>
+      <div class="form-slot"></div>
+      <button class="btn btn-primary btn-block" type="submit">Войти</button>
+    </form>
+    <form class="form" id="register-form" role="tabpanel" aria-labelledby="tab-register" novalidate hidden>
+      <div class="field"><label for="reg-name">Имя</label>
+        <input id="reg-name" name="name" autocomplete="name" required minlength="2"></div>
+      <div class="field"><label for="reg-email">Email</label>
+        <input id="reg-email" name="email" type="email" autocomplete="email" required></div>
+      <div class="field"><label for="reg-password">Пароль</label>
+        <input id="reg-password" name="password" type="password" autocomplete="new-password" required minlength="8">
+        <small>Не короче 8 символов, хотя бы одна буква и одна цифра.</small></div>
+      <div class="form-slot"></div>
+      <button class="btn btn-primary btn-block" type="submit">Создать аккаунт</button>
+    </form>
+  </dialog>
+  <dialog class="modal modal-small" id="confirm-dialog">
+    <p id="confirm-text"></p>
+    <div class="row">
+      <button class="btn btn-danger" type="button" value="yes" id="confirm-yes">Удалить</button>
+      <button class="btn" type="button" data-close>Не сейчас</button>
+    </div>
+  </dialog>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

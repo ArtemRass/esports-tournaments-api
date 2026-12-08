@@ -1,0 +1,167 @@
+### Готовые запросы для VS Code REST Client (расширение humao.rest-client)
+### Перед началом: npm run seed && npm run dev
+
+@baseUrl = http://localhost:3000/api
+
+### 1. Проверка работоспособности
+GET {{baseUrl}}/health
+
+### 2. Вход администратора
+# @name adminLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@esports.local", "password": "Admin12345" }
+
+### 3. Регистрация нового игрока
+# @name register
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{ "email": "artem@example.com", "name": "Артём", "password": "Qwerty123" }
+
+### 4. Вход игрока
+# @name userLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "artem@example.com", "password": "Qwerty123" }
+
+@adminToken = {{adminLogin.response.body.accessToken}}
+@userToken = {{userLogin.response.body.accessToken}}
+
+### 5. Профиль текущего пользователя
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{userToken}}
+
+### 6. Список игр (guest)
+GET {{baseUrl}}/games
+
+### 7. Игра со связанными турнирами
+GET {{baseUrl}}/games/1
+
+### 8. Список турниров с фильтром
+GET {{baseUrl}}/tournaments?status=REGISTRATION_OPEN&page=1&limit=10
+
+### 9. Турнир по ID
+GET {{baseUrl}}/tournaments/1
+
+### 10. Создание турнира без токена -> 401
+POST {{baseUrl}}/tournaments
+Content-Type: application/json
+
+{ "title": "Без токена", "gameId": 1, "startDate": "2027-01-01T10:00:00Z", "maxParticipants": 8 }
+
+### 11. Создание турнира игроком -> 403
+POST {{baseUrl}}/tournaments
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{ "title": "Попытка игрока", "gameId": 1, "startDate": "2027-01-01T10:00:00Z", "maxParticipants": 8 }
+
+### 12. Создание турнира администратором -> 201
+# @name createTournament
+POST {{baseUrl}}/tournaments
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "title": "Astana Dota Showdown",
+  "description": "Турнир 1v1 по Dota 2",
+  "gameId": 2,
+  "startDate": "2027-02-01T10:00:00Z",
+  "endDate": "2027-02-02T18:00:00Z",
+  "maxParticipants": 8,
+  "prizePool": 200000,
+  "status": "REGISTRATION_OPEN"
+}
+
+@tournamentId = {{createTournament.response.body.data.id}}
+
+### 13. Невалидные данные -> 400
+POST {{baseUrl}}/tournaments
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "title": "X", "gameId": 1, "startDate": "abc", "maxParticipants": 1 }
+
+### 14. Изменение турнира
+PATCH {{baseUrl}}/tournaments/{{tournamentId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "prizePool": 250000 }
+
+### 15. Заявка игрока на турнир
+# @name createRegistration
+POST {{baseUrl}}/tournaments/{{tournamentId}}/registrations
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{ "nickname": "Rass_Art" }
+
+@registrationId = {{createRegistration.response.body.data.id}}
+
+### 16. Повторная заявка -> 409
+POST {{baseUrl}}/tournaments/{{tournamentId}}/registrations
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{ "nickname": "Rass_Art2" }
+
+### 17. Мои заявки
+GET {{baseUrl}}/registrations/my
+Authorization: Bearer {{userToken}}
+
+### 18. Все заявки турнира (admin)
+GET {{baseUrl}}/registrations?tournamentId={{tournamentId}}
+Authorization: Bearer {{adminToken}}
+
+### 19. Подтверждение заявки
+PATCH {{baseUrl}}/registrations/{{registrationId}}/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "status": "APPROVED" }
+
+### 20. Участники турнира (guest)
+GET {{baseUrl}}/tournaments/{{tournamentId}}/participants
+
+### 21. Перевод турнира в статус ONGOING
+PATCH {{baseUrl}}/tournaments/{{tournamentId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "status": "ONGOING" }
+
+### 22. Внесение результата
+PUT {{baseUrl}}/registrations/{{registrationId}}/result
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "place": 1, "points": 9, "wins": 3, "losses": 0 }
+
+### 23. Турнирная таблица
+GET {{baseUrl}}/tournaments/{{tournamentId}}/results
+
+### 24. Таблица завершённого турнира из тестовых данных
+GET {{baseUrl}}/tournaments/2/results
+
+### 25. Список пользователей: игрок -> 403
+GET {{baseUrl}}/users
+Authorization: Bearer {{userToken}}
+
+### 26. Список пользователей: администратор -> 200
+GET {{baseUrl}}/users
+Authorization: Bearer {{adminToken}}
+
+### 27. Удаление игры, у которой есть турниры -> 409
+DELETE {{baseUrl}}/games/1
+Authorization: Bearer {{adminToken}}
+
+### 28. Удаление турнира -> 204
+DELETE {{baseUrl}}/tournaments/{{tournamentId}}
+Authorization: Bearer {{adminToken}}
+
+### 29. Повторное получение удалённого турнира -> 404
+GET {{baseUrl}}/tournaments/{{tournamentId}}

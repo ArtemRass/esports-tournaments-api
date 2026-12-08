@@ -1,0 +1,119 @@
+// Prisma Schema: REST API для регистрации участников и учёта результатов киберспортивных турниров
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Роль пользователя системы
+enum Role {
+  USER
+  ADMIN
+}
+
+/// Этап жизненного цикла турнира
+enum TournamentStatus {
+  DRAFT              // черновик, регистрация ещё не открыта
+  REGISTRATION_OPEN  // идёт приём заявок
+  ONGOING            // турнир проводится, заявки не принимаются
+  FINISHED           // турнир завершён, результаты зафиксированы
+  CANCELLED          // турнир отменён
+}
+
+/// Статус заявки участника
+enum RegistrationStatus {
+  PENDING   // на рассмотрении
+  APPROVED  // подтверждена администратором
+  REJECTED  // отклонена
+}
+
+/// Пользователь (участник или администратор)
+model User {
+  id            Int            @id @default(autoincrement())
+  email         String         @unique @db.VarChar(255)
+  name          String         @db.VarChar(100)
+  passwordHash  String         @map("password_hash")
+  role          Role           @default(USER)
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+
+  registrations Registration[]
+  organized     Tournament[]   @relation("TournamentOrganizer")
+
+  @@map("users")
+}
+
+/// Киберспортивная дисциплина (игра)
+model Game {
+  id          Int          @id @default(autoincrement())
+  title       String       @unique @db.VarChar(100)
+  genre       String       @db.VarChar(50)
+  createdAt   DateTime     @default(now()) @map("created_at")
+
+  tournaments Tournament[]
+
+  @@map("games")
+}
+
+/// Турнир: основная сущность предметной области
+model Tournament {
+  id              Int              @id @default(autoincrement())
+  title           String           @db.VarChar(150)
+  description     String?
+  gameId          Int              @map("game_id")
+  organizerId     Int              @map("organizer_id")
+  startDate       DateTime         @map("start_date")
+  endDate         DateTime?        @map("end_date")
+  maxParticipants Int              @map("max_participants")
+  prizePool       Int              @default(0) @map("prize_pool")
+  status          TournamentStatus @default(DRAFT)
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+
+  game            Game             @relation(fields: [gameId], references: [id], onDelete: Restrict)
+  organizer       User             @relation("TournamentOrganizer", fields: [organizerId], references: [id], onDelete: Restrict)
+  registrations   Registration[]
+
+  @@index([gameId])
+  @@index([status])
+  @@map("tournaments")
+}
+
+/// Заявка пользователя на участие в турнире
+model Registration {
+  id           Int                @id @default(autoincrement())
+  tournamentId Int                @map("tournament_id")
+  userId       Int                @map("user_id")
+  nickname     String             @db.VarChar(50)
+  status       RegistrationStatus @default(PENDING)
+  createdAt    DateTime           @default(now()) @map("created_at")
+  updatedAt    DateTime           @updatedAt @map("updated_at")
+
+  tournament   Tournament         @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  user         User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  result       Result?
+
+  @@unique([tournamentId, userId])
+  @@unique([tournamentId, nickname])
+  @@map("registrations")
+}
+
+/// Итоговый результат участника в турнире
+model Result {
+  id             Int          @id @default(autoincrement())
+  registrationId Int          @unique @map("registration_id")
+  place          Int
+  points         Int          @default(0)
+  wins           Int          @default(0)
+  losses         Int          @default(0)
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+
+  registration   Registration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+
+  @@map("results")
+}
